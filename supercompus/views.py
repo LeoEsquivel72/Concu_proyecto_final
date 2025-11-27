@@ -1,15 +1,17 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Sistemascomputo
 from .forms import ComputadoraForm
 
-# Visualizar 
+
+# LISTAR
 def lista_computadoras(request):
 
     computadoras = Sistemascomputo.objects.all()
     
     return render(request, 'lista.html', {'computadoras': computadoras})
 
-# Agregar
+
+# AGREGAR
 def agregar_computadora(request):
 
     if request.method == 'POST':
@@ -17,46 +19,49 @@ def agregar_computadora(request):
         form = ComputadoraForm(request.POST)
     
         if form.is_valid():
-    
             form.save()
-    
             return redirect('lista_computadoras')
+
     else:
-    
         form = ComputadoraForm()
     
-    return render(request, 'formulario.html', {'form': form, 'accion': 'Agregar'})
+    return render(request, 'formulario.html', {
+        'form': form,
+        'accion': 'Agregar'
+    })
 
-# Editar
+
+# EDITAR
 def editar_computadora(request, id):
 
-    computadora = get_object_or_404(TuModelo, id = id)
+    computadora = get_object_or_404(Sistemascomputo, id=id)
     
     if request.method == 'POST':
         
-        form = ComputadoraForm(request.POST, instance = computadora)
+        form = ComputadoraForm(request.POST, instance=computadora)
         
         if form.is_valid():
-        
             form.save()
-        
             return redirect('lista_computadoras')
     
     else:
+        form = ComputadoraForm(instance=computadora)
     
-        form = ComputadoraForm(instance = computadora)
-    
-    return render(request, 'formulario.html', {'form': form, 'accion': 'Editar'})
+    return render(request, 'formulario.html', {
+        'form': form,
+        'accion': 'Editar'
+    })
 
-# Borrar
+
+# BORRAR
 def borrar_computadora(request, id):
 
-    computadora = get_object_or_404(TuModelo, id = id)
+    computadora = get_object_or_404(Sistemascomputo, id=id)
     
     if request.method == 'POST':
-    
         computadora.delete()
-    
         return redirect('lista_computadoras')
     
-    return render(request, 'confirmar_borrar.html', {'computadora': computadora})
+    return render(request, 'confirmar_borrar.html', {
+        'computadora': computadora
+    })
